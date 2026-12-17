@@ -11,6 +11,6 @@ package com.mycompany.laboratorio_8;
 public class Laboratorio_8 {
 
     public static void main(String[] args) {
-        System.out.println("Hello World!");
+        Biblioteca.Main.main(args);
     }
 }

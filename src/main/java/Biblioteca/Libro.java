@@ -3,6 +3,9 @@ package Biblioteca;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
+import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
 
 public class Libro {
 
@@ -24,240 +27,246 @@ public class Libro {
     }
 
     public void mostrarInfo() {
-        System.out.println(
-                this.isbn + " | "
-                + this.titulo + " | "
-                + this.autor + " | "
-                + this.editorial + " | "
-                + this.anioPublicacion
-        );
+        System.out.printf("%-8s | %-8s | %-8s | %-8s | %d%n", this.isbn, this.titulo, this.autor, this.editorial, this.anioPublicacion);
     }
 
-    public static void listarLibros() {
-        String sql = "SELECT ISBN, titulo, autor, editorial, anio_publicacion FROM LIBRO";
+public static void listarLibros() {
+        String sql = "SELECT `ISBN`, `titulo`, `autor`, `editorial`, `anio_publicacion` FROM `LIBRO` ORDER BY `titulo`";
 
-        Connection con = null;
-        PreparedStatement ps = null;
-        ResultSet rs = null;
+        try (Connection con = Conexion.conectar();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
 
-        try {
-            con = Conexion.conectar();
-            ps = con.prepareStatement(sql);
-            rs = ps.executeQuery();
+            ResultSetMetaData meta = rs.getMetaData();
+            int cantColumnas = meta.getColumnCount();
 
-            System.out.println("\n--- CATALOGO DE LIBROS ---");
+            System.out.println("\n--- CATÁLOGO DE LIBROS ---");
+
+            for (int i = 1; i <= cantColumnas; i++) {
+                System.out.print(meta.getColumnName(i));
+                if (i < cantColumnas) {
+                    System.out.print(" | ");
+                }
+            }
+            System.out.println("\n--------------------------------------------------------------------------------------------------------");
+
+            boolean hayRegistros = false;
             while (rs.next()) {
-                Libro l = new Libro(
-                        rs.getString("ISBN"),
-                        rs.getString("titulo"),
-                        rs.getString("autor"),
-                        rs.getString("editorial"),
-                        rs.getInt("anio_publicacion")
-                );
-                l.mostrarInfo();
+                hayRegistros = true;
+                for (int i = 1; i <= cantColumnas; i++) {
+                    System.out.print(rs.getObject(i));
+                    if (i < cantColumnas) {
+                        System.out.print(" | ");
+                    }
+                }
+                System.out.println();
             }
-        } catch (Exception e) {
+
+            if (!hayRegistros) {
+                System.out.println("No hay libros registrados en la biblioteca.");
+            }
+        } catch (SQLException e) {
             System.out.println("Error al listar libros: " + e.getMessage());
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (ps != null) {
-                    ps.close();
-                }
-                if (con != null) {
-                    con.close();
-                }
-            } catch (Exception e) {
-                System.out.println("Error al cerrar: " + e.getMessage());
-            }
         }
     }
 
     public static void buscarPorIsbn(String isbnBuscado) {
-        String sql = "SELECT ISBN, titulo, autor, editorial, anio_publicacion FROM LIBRO WHERE ISBN = ?";
 
-        Connection con = null;
-        PreparedStatement ps = null;
-        ResultSet rs = null;
-
-        try {
-            con = Conexion.conectar();
-            ps = con.prepareStatement(sql);
-            ps.setString(1, isbnBuscado);
-            rs = ps.executeQuery();
-
-            if (rs.next()) {
-                Libro l = new Libro(
-                        rs.getString("ISBN"),
-                        rs.getString("titulo"),
-                        rs.getString("autor"),
-                        rs.getString("editorial"),
-                        rs.getInt("anio_publicacion")
-                );
-                System.out.println("\nLibro encontrado:");
-                l.mostrarInfo();
-            } else {
-                System.out.println("No existe un libro con ese ISBN.");
-            }
-        } catch (Exception e) {
-            System.out.println("Error al buscar libro: " + e.getMessage());
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (ps != null) {
-                    ps.close();
-                }
-                if (con != null) {
-                    con.close();
-                }
-            } catch (Exception e) {
-                System.out.println("Error al cerrar: " + e.getMessage());
-            }
+        Libro libro = obtenerPorIsbn(isbnBuscado);
+        if (libro != null) {
+            System.out.println("\nLibro encontrado:");
+            System.out.println("ISBN:      " + libro.getIsbn());
+            System.out.println("Título:    " + libro.getTitulo());
+            System.out.println("Autor:     " + libro.getAutor());
+            System.out.println("Editorial: " + libro.getEditorial());
+            System.out.println("Año:       " + libro.getAnioPublicacion());
+        } else {
+            System.out.println("No se encontró un libro con ese ISBN.");
         }
     }
 
-    public static void agregarLibro(Libro nuevoLibro) {
-        String sql = "INSERT INTO LIBRO (ISBN, titulo, autor, editorial, anio_publicacion) VALUES (?, ?, ?, ?, ?)";
+    public static Libro obtenerPorIsbn(String isbnBuscado) {
+        String sql = "SELECT `ISBN`, `titulo`, `autor`, `editorial`, `anio_publicacion` FROM `LIBRO` WHERE `ISBN` = ?";
+        Libro libro = null;
 
-        Connection con = null;
-        PreparedStatement ps = null;
+        if (isbnBuscado == null || isbnBuscado.isBlank()) {
+            System.out.println("El ISBN no puede estar vacío.");
+        } else {
+            try (Connection con = Conexion.conectar();
+                 PreparedStatement ps = con.prepareStatement(sql)) {
 
-        try {
-            con = Conexion.conectar();
-            ps = con.prepareStatement(sql);
+                ps.setString(1, isbnBuscado);
 
-            // Rellenamos cada ? en el orden en que aparece en la consulta SQL
-            ps.setString(1, nuevoLibro.getIsbn());
-            ps.setString(2, nuevoLibro.getTitulo());
-            ps.setString(3, nuevoLibro.getAutor());
-            ps.setString(4, nuevoLibro.getEditorial());
-            ps.setInt(5, nuevoLibro.getAnioPublicacion());
-
-            int filas = ps.executeUpdate();
-            if (filas > 0) {
-                System.out.println("Libro agregado correctamente.");
-            } else {
-                System.out.println("No se pudo agregar el libro.");
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        libro = new Libro(
+                                rs.getString("ISBN"),
+                                rs.getString("titulo"),
+                                rs.getString("autor"),
+                                rs.getString("editorial"),
+                                rs.getInt("anio_publicacion")
+                        );
+                    }
+                }
+            } catch (SQLException e) {
+                System.out.println("Error al consultar libro: " + e.getMessage());
             }
-        } catch (Exception e) {
-            System.out.println("Error al agregar libro: " + e.getMessage());
-        } finally {
-            try {
-                if (ps != null) {
-                    ps.close();
+        }
+
+        return libro;
+    }
+
+    public static boolean existeIsbn(String isbn) {
+        String sql = "SELECT 1 FROM `LIBRO` WHERE `ISBN` = ?";
+        boolean existe = false;
+
+        try (Connection con = Conexion.conectar();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, isbn);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    existe = true;
                 }
-                if (con != null) {
-                    con.close();
+            }
+        } catch (SQLException e) {
+            System.out.println("Error al verificar ISBN: " + e.getMessage());
+        }
+
+        return existe;
+    }
+
+    public static boolean tieneEjemplares(String isbn) {
+        String sql = "SELECT 1 FROM `EJEMPLAR` WHERE `ISBN` = ?";
+        boolean tiene = false;
+
+        try (Connection con = Conexion.conectar();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, isbn);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    tiene = true;
                 }
-            } catch (Exception e) {
-                System.out.println("Error al cerrar: " + e.getMessage());
+            }
+        } catch (SQLException e) {
+            System.out.println("Error al verificar ejemplares del libro: " + e.getMessage());
+        }
+
+        return tiene;
+    }
+
+    public static void agregarLibro(Libro nuevoLibro) {
+        
+        String sql = "INSERT INTO `LIBRO` (`ISBN`, `titulo`, `autor`, `editorial`, `anio_publicacion`) VALUES (?, ?, ?, ?, ?)";
+        boolean datosValidos = true;
+
+        if (nuevoLibro == null) {
+            System.out.println("El libro no puede ser nulo.");
+            datosValidos = false;
+        } else if (nuevoLibro.getIsbn() == null || nuevoLibro.getIsbn().isBlank()
+                || nuevoLibro.getTitulo() == null || nuevoLibro.getTitulo().isBlank()
+                || nuevoLibro.getAutor() == null || nuevoLibro.getAutor().isBlank()
+                || nuevoLibro.getEditorial() == null || nuevoLibro.getEditorial().isBlank()) {
+            System.out.println("Todos los campos del libro son obligatorios.");
+            datosValidos = false;
+        } else if (existeIsbn(nuevoLibro.getIsbn())) {
+            System.out.println("Ya existe un libro registrado con el ISBN: " + nuevoLibro.getIsbn());
+            datosValidos = false;
+        }
+
+        if (datosValidos) {
+            try (Connection con = Conexion.conectar();
+                 PreparedStatement ps = con.prepareStatement(sql)) {
+
+                ps.setString(1, nuevoLibro.getIsbn());
+                ps.setString(2, nuevoLibro.getTitulo());
+                ps.setString(3, nuevoLibro.getAutor());
+                ps.setString(4, nuevoLibro.getEditorial());
+                ps.setInt(5, nuevoLibro.getAnioPublicacion());
+
+                int filas = ps.executeUpdate();
+                if (filas > 0) {
+                    System.out.println("Libro agregado correctamente.");
+                } else {
+                    System.out.println("No se pudo agregar el libro.");
+                }
+            } catch (SQLIntegrityConstraintViolationException e) {
+                System.out.println("Ya existe un libro registrado con ese ISBN.");
+            } catch (SQLException e) {
+                System.out.println("Error al agregar libro: " + e.getMessage());
             }
         }
     }
 
     public static void actualizarLibro(Libro libroActualizado) {
-       String sql = "UPDATE `LIBRO` SET `titulo` = ?, `autor` = ?, `editorial` = ?, `anio_publicacion` = ? WHERE `ISBN` = ?";
+        String sql = "UPDATE `LIBRO` SET `titulo` = ?, `autor` = ?, `editorial` = ?, `anio_publicacion` = ? WHERE `ISBN` = ?";
+        boolean datosValidos = true;
 
-        Connection con = null;
-        PreparedStatement ps = null;
+        if (libroActualizado == null) {
+            System.out.println("El libro no puede ser nulo.");
+            datosValidos = false;
+        } else if (libroActualizado.getIsbn() == null || libroActualizado.getIsbn().isBlank()) {
+            System.out.println("El ISBN es obligatorio para actualizar el libro.");
+            datosValidos = false;
+        } else if (libroActualizado.getTitulo() == null || libroActualizado.getTitulo().isBlank()
+                || libroActualizado.getAutor() == null || libroActualizado.getAutor().isBlank()
+                || libroActualizado.getEditorial() == null || libroActualizado.getEditorial().isBlank()) {
+            System.out.println("Título, autor y editorial son obligatorios.");
+            datosValidos = false;
+        }
 
-        try {
-            con = Conexion.conectar();
-            ps = con.prepareStatement(sql);
+        if (datosValidos) {
+            try (Connection con = Conexion.conectar();
+                 PreparedStatement ps = con.prepareStatement(sql)) {
 
-            
-            ps.setString(1, libroActualizado.getTitulo());
-            ps.setString(2, libroActualizado.getAutor());
-            ps.setString(3, libroActualizado.getEditorial());
-            ps.setInt(4, libroActualizado.getAnioPublicacion());
-            ps.setString(5, libroActualizado.getIsbn());
+                ps.setString(1, libroActualizado.getTitulo());
+                ps.setString(2, libroActualizado.getAutor());
+                ps.setString(3, libroActualizado.getEditorial());
+                ps.setInt(4, libroActualizado.getAnioPublicacion());
+                ps.setString(5, libroActualizado.getIsbn());
 
-            int filas = ps.executeUpdate();
-            if (filas > 0) {
-                System.out.println("Libro actualizado correctamente.");
-            } else {
-                System.out.println("No se encontró un libro con ese ISBN.");
-            }
-        } catch (Exception e) {
-            System.out.println("Error al actualizar libro: " + e.getMessage());
-        } finally {
-            try {
-                if (ps != null) {
-                    ps.close();
+                int filas = ps.executeUpdate();
+                if (filas > 0) {
+                    System.out.println("Libro actualizado correctamente.");
+                } else {
+                    System.out.println("No se encontró un libro con ese ISBN.");
                 }
-                if (con != null) {
-                    con.close();
-                }
-            } catch (Exception e) {
-                System.out.println("Error al cerrar: " + e.getMessage());
+            } catch (SQLException e) {
+                System.out.println("Error al actualizar libro: " + e.getMessage());
             }
         }
     }
 
     public static void eliminarLibro(String isbn) {
-        String sql = "DELETE FROM LIBRO WHERE ISBN = ?";
+        String sqlEjemplares = "DELETE FROM `EJEMPLAR` WHERE `ISBN` = ?";
+        String sqlLibro = "DELETE FROM `LIBRO` WHERE `ISBN` = ?";
 
-        Connection con = null;
-        PreparedStatement ps = null;
+        try (Connection con = Conexion.conectar();
+             PreparedStatement psEjemplares = con.prepareStatement(sqlEjemplares);
+             PreparedStatement psLibro = con.prepareStatement(sqlLibro)) {
 
-        try {
-            con = Conexion.conectar();
-            ps = con.prepareStatement(sql);
+            psEjemplares.setString(1, isbn);
+            psEjemplares.executeUpdate();
 
-            ps.setString(1, isbn);
+            psLibro.setString(1, isbn);
+            int filasLibro = psLibro.executeUpdate();
 
-            int filas = ps.executeUpdate();
-            if (filas > 0) {
+            if (filasLibro > 0) {
                 System.out.println("Libro eliminado correctamente.");
             } else {
                 System.out.println("No se encontró un libro con ese ISBN.");
             }
-        } catch (Exception e) {
+        } catch (SQLIntegrityConstraintViolationException e) {
+            System.out.println("No se puede eliminar el libro porque tiene ejemplares con préstamos asociados.");
+        } catch (SQLException e) {
             System.out.println("Error al eliminar libro: " + e.getMessage());
-        } finally {
-            try {
-                if (ps != null) {
-                    ps.close();
-                }
-                if (con != null) {
-                    con.close();
-                }
-            } catch (Exception e) {
-                System.out.println("Error al cerrar: " + e.getMessage());
-            }
-        }
-    }
-    
-    public static boolean existeIsbn(String isbn) {
-        String sql = "SELECT 1 FROM `LIBRO` WHERE `ISBN` = ?";
-        Connection con = null;
-        PreparedStatement ps = null;
-        ResultSet rs = null;
-
-        try {
-            con = Conexion.conectar();
-            ps = con.prepareStatement(sql);
-            ps.setString(1, isbn);
-            rs = ps.executeQuery();
-            return rs.next();
-        } catch (Exception e) {
-            System.out.println("Error al verificar ISBN: " + e.getMessage());
-            return false;
-        } finally {
-            try {
-                if (rs != null) rs.close();
-                if (ps != null) ps.close();
-                if (con != null) con.close();
-            } catch (Exception e) {
-                System.out.println("Error al cerrar: " + e.getMessage());
-            }
         }
     }
 
+    //get, set , to string
     public String getIsbn() {
         return isbn;
     }
@@ -300,7 +309,7 @@ public class Libro {
 
     @Override
     public String toString() {
-        return "Libro{" + "isbn=" + isbn + ", titulo=" + titulo + ", autor=" + autor + ", editorial=" + editorial + ", anioPublicacion=" + anioPublicacion + '}';
+        return "Libro{" + "isbn=" + isbn + ", titulo=" + titulo + ", autor=" + autor
+                + ", editorial=" + editorial + ", anioPublicacion=" + anioPublicacion + '}';
     }
-
 }

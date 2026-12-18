@@ -15,7 +15,7 @@ public class Conexion {
         try {
             Class.forName(DRIVER);
         } catch (ClassNotFoundException e) {
-            throw new SQLException("No se encontró: " + e.getMessage(), e);
+            throw new SQLException("No se encontro: " + e.getMessage(), e);
         }
         return DriverManager.getConnection(URL, USER, PASS);
     }
@@ -23,7 +23,7 @@ public class Conexion {
     public static boolean probarConexion() {
         try (Connection con = conectar()) {
             if (con != null && !con.isClosed()) {
-                System.out.println("Conexión exitosa a la base de datos Biblioteca_DB.");
+                System.out.println("Conexion exitosa a la base de datos Biblioteca_DB.");
                 return true;
             }
         } catch (SQLException e) {

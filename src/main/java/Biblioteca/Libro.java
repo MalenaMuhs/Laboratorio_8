@@ -30,17 +30,15 @@ public class Libro {
         System.out.printf("%-8s | %-8s | %-8s | %-8s | %d%n", this.isbn, this.titulo, this.autor, this.editorial, this.anioPublicacion);
     }
 
-public static void listarLibros() {
+    public static void listarLibros() {
         String sql = "SELECT `ISBN`, `titulo`, `autor`, `editorial`, `anio_publicacion` FROM `LIBRO` ORDER BY `titulo`";
 
-        try (Connection con = Conexion.conectar();
-             PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        try (Connection con = Conexion.conectar(); PreparedStatement ps = con.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 
             ResultSetMetaData meta = rs.getMetaData();
             int cantColumnas = meta.getColumnCount();
 
-            System.out.println("\n--- CATÁLOGO DE LIBROS ---");
+            System.out.println("\n--- CATALOGO DE LIBROS ---");
 
             for (int i = 1; i <= cantColumnas; i++) {
                 System.out.print(meta.getColumnName(i));
@@ -76,12 +74,12 @@ public static void listarLibros() {
         if (libro != null) {
             System.out.println("\nLibro encontrado:");
             System.out.println("ISBN:      " + libro.getIsbn());
-            System.out.println("Título:    " + libro.getTitulo());
+            System.out.println("Titulo:    " + libro.getTitulo());
             System.out.println("Autor:     " + libro.getAutor());
             System.out.println("Editorial: " + libro.getEditorial());
-            System.out.println("Año:       " + libro.getAnioPublicacion());
+            System.out.println("Anio:       " + libro.getAnioPublicacion());
         } else {
-            System.out.println("No se encontró un libro con ese ISBN.");
+            System.out.println("No se encontro un libro con ese ISBN.");
         }
     }
 
@@ -90,21 +88,15 @@ public static void listarLibros() {
         Libro libro = null;
 
         if (isbnBuscado == null || isbnBuscado.isBlank()) {
-            System.out.println("El ISBN no puede estar vacío.");
+            System.out.println("El ISBN no puede estar vacio.");
         } else {
-            try (Connection con = Conexion.conectar();
-                 PreparedStatement ps = con.prepareStatement(sql)) {
+            try (Connection con = Conexion.conectar(); PreparedStatement ps = con.prepareStatement(sql)) {
 
                 ps.setString(1, isbnBuscado);
 
                 try (ResultSet rs = ps.executeQuery()) {
                     if (rs.next()) {
-                        libro = new Libro(
-                                rs.getString("ISBN"),
-                                rs.getString("titulo"),
-                                rs.getString("autor"),
-                                rs.getString("editorial"),
-                                rs.getInt("anio_publicacion")
+                        libro = new Libro(rs.getString("ISBN"),rs.getString("titulo"),rs.getString("autor"), rs.getString("editorial"),rs.getInt("anio_publicacion")
                         );
                     }
                 }
@@ -120,8 +112,7 @@ public static void listarLibros() {
         String sql = "SELECT 1 FROM `LIBRO` WHERE `ISBN` = ?";
         boolean existe = false;
 
-        try (Connection con = Conexion.conectar();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        try (Connection con = Conexion.conectar(); PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, isbn);
 
@@ -141,8 +132,7 @@ public static void listarLibros() {
         String sql = "SELECT 1 FROM `EJEMPLAR` WHERE `ISBN` = ?";
         boolean tiene = false;
 
-        try (Connection con = Conexion.conectar();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        try (Connection con = Conexion.conectar(); PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, isbn);
 
@@ -159,7 +149,7 @@ public static void listarLibros() {
     }
 
     public static void agregarLibro(Libro nuevoLibro) {
-        
+
         String sql = "INSERT INTO `LIBRO` (`ISBN`, `titulo`, `autor`, `editorial`, `anio_publicacion`) VALUES (?, ?, ?, ?, ?)";
         boolean datosValidos = true;
 
@@ -178,8 +168,7 @@ public static void listarLibros() {
         }
 
         if (datosValidos) {
-            try (Connection con = Conexion.conectar();
-                 PreparedStatement ps = con.prepareStatement(sql)) {
+            try (Connection con = Conexion.conectar(); PreparedStatement ps = con.prepareStatement(sql)) {
 
                 ps.setString(1, nuevoLibro.getIsbn());
                 ps.setString(2, nuevoLibro.getTitulo());
@@ -219,8 +208,7 @@ public static void listarLibros() {
         }
 
         if (datosValidos) {
-            try (Connection con = Conexion.conectar();
-                 PreparedStatement ps = con.prepareStatement(sql)) {
+            try (Connection con = Conexion.conectar(); PreparedStatement ps = con.prepareStatement(sql)) {
 
                 ps.setString(1, libroActualizado.getTitulo());
                 ps.setString(2, libroActualizado.getAutor());
@@ -244,9 +232,7 @@ public static void listarLibros() {
         String sqlEjemplares = "DELETE FROM `EJEMPLAR` WHERE `ISBN` = ?";
         String sqlLibro = "DELETE FROM `LIBRO` WHERE `ISBN` = ?";
 
-        try (Connection con = Conexion.conectar();
-             PreparedStatement psEjemplares = con.prepareStatement(sqlEjemplares);
-             PreparedStatement psLibro = con.prepareStatement(sqlLibro)) {
+        try (Connection con = Conexion.conectar(); PreparedStatement psEjemplares = con.prepareStatement(sqlEjemplares); PreparedStatement psLibro = con.prepareStatement(sqlLibro)) {
 
             psEjemplares.setString(1, isbn);
             psEjemplares.executeUpdate();

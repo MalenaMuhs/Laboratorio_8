@@ -97,7 +97,7 @@ public class Socio {
             System.out.println("\n--- LISTADO DE SOCIOS ---");
 
             for (int i = 1; i <= cantColumnas; i++) {
-                System.out.print(meta.getColumnLabel(i));
+                System.out.print(meta.getColumnName(i));
                 if (i < cantColumnas) {
                     System.out.print(" | ");
                 }

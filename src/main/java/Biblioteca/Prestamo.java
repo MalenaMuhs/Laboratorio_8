@@ -100,7 +100,7 @@ public class Prestamo {
             ResultSetMetaData meta = rs.getMetaData();
             int cantColumnas = meta.getColumnCount();
 
-            System.out.println("\n--- LISTADO DE PRÉSTAMOS ---");
+            System.out.println("\n--- LISTADO DE PRESTAMOS ---");
 
             for (int i = 1; i <= cantColumnas; i++) {
                 System.out.print(meta.getColumnName(i));
@@ -164,9 +164,9 @@ public class Prestamo {
 
         if (puedeRegistrar) {
             try {
-                DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-                LocalDate ldPrestamo = LocalDate.parse(fechaPrestamo, formato);
-                LocalDate ldPrevista = LocalDate.parse(fechaPrevista, formato);
+                
+                LocalDate ldPrestamo = LocalDate.parse(fechaPrestamo);
+                LocalDate ldPrevista = LocalDate.parse(fechaPrevista);
 
                 sqlFechaPrestamo = Date.valueOf(ldPrestamo);//tipo fecha
                 sqlFechaPrevista = Date.valueOf(ldPrevista);
@@ -176,7 +176,7 @@ public class Prestamo {
                     puedeRegistrar = false;
                 }
             } catch (DateTimeParseException e) {
-                System.out.println("Formato de fecha inválido. Debe usar DD/MM/AAAA (ejemplo: 17/12/2026).");
+                System.out.println("Formato de fecha inválido. Debe usar AAAA-MM-DD (ejemplo: 2026-05-01).");
                 puedeRegistrar = false;
             }
         }
@@ -201,9 +201,7 @@ public class Prestamo {
                     try (ResultSet keys = psInsert.getGeneratedKeys()) {
                         if (keys.next()) {
                             System.out.println("Préstamo registrado correctamente con ID: " + keys.getInt(1));
-                        } else {
-                            System.out.println("Préstamo registrado correctamente.");
-                        }
+                        } 
                     }
                 }
             } catch (SQLIntegrityConstraintViolationException e) {

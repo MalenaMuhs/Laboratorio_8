@@ -116,23 +116,23 @@ public class Main {
     private static void menuLibros(Scanner sc) {
         int op = -1;
         while (op != 0) {
-            System.out.println("\n--- GESTIÓN DE LIBROS ---");
+            System.out.println("\n--- GESTION DE LIBROS ---");
             System.out.println("1. Agregar libro");
             System.out.println("2. Listar libros");
             System.out.println("3. Buscar libro por ISBN");
             System.out.println("4. Modificar libro");
             System.out.println("5. Eliminar libro");
             System.out.println("0. Volver");
-            System.out.print("Seleccione una opción: ");
+            System.out.print("Seleccione una opcion: ");
             op = leerEntero(sc);
 
             switch (op) {
                 case 1:
                     String isbn = leerTextoNoVacio(sc, "ISBN: ");
-                    String titulo = leerTextoNoVacio(sc, "Título: ");
+                    String titulo = leerTextoNoVacio(sc, "Titulo: ");
                     String autor = leerTextoNoVacio(sc, "Autor: ");
                     String editorial = leerTextoNoVacio(sc, "Editorial: ");
-                    int anio = leerEnteroPositivo(sc, "Año de publicación: ");
+                    int anio = leerEnteroPositivo(sc, "Anio de publicación: ");
                     Libro.agregarLibro(new Libro(isbn, titulo, autor, editorial, anio));
                     break;
                 case 2:
@@ -145,13 +145,13 @@ public class Main {
                 case 4:
                     String isbnMod = leerTextoNoVacio(sc, "ISBN del libro a modificar: ");
                     if (!Libro.existeIsbn(isbnMod)) {
-                        System.out.println("No se encontró un libro con ese ISBN.");
+                        System.out.println("No se encontro un libro con ese ISBN.");
                         break;
                     }
-                    String tituloMod = leerTextoNoVacio(sc, "Nuevo título: ");
+                    String tituloMod = leerTextoNoVacio(sc, "Nuevo titulo: ");
                     String autorMod = leerTextoNoVacio(sc, "Nuevo autor: ");
                     String editorialMod = leerTextoNoVacio(sc, "Nueva editorial: ");
-                    int anioMod = leerEnteroPositivo(sc, "Nuevo año de publicación: ");
+                    int anioMod = leerEnteroPositivo(sc, "Nuevo año de publicacion: ");
                     Libro.actualizarLibro(new Libro(isbnMod, tituloMod, autorMod, editorialMod, anioMod));
                     break;
                 case 5:
@@ -159,11 +159,11 @@ public class Main {
                     Libro libroElim = Libro.obtenerPorIsbn(isbnElim);
 
                     if (libroElim == null) {
-                        System.out.println("No se encontró un libro con ese ISBN.");
+                        System.out.println("No se encontro un libro con ese ISBN.");
                     } else {
                         if (Libro.tieneEjemplares(isbnElim)) {
-                            System.out.println("Atención: el libro \"" + libroElim.getTitulo()
-                                    + "\" tiene ejemplares asociados. Si elimina el libro, también se eliminarán estos ejemplares.");
+                            System.out.println("Atencion: el libro \"" + libroElim.getTitulo()
+                                    + "\" tiene ejemplares asociados. Si elimina el libro, tambien se eliminaran estos ejemplares.");
                         }
 
                         System.out.print("¿Desea continuar? (S/N): ");
@@ -172,7 +172,7 @@ public class Main {
                         if (confirmacion.equalsIgnoreCase("S")) {
                             Libro.eliminarLibro(isbnElim);
                         } else {
-                            System.out.println("Se ha cancelado la acción.");
+                            System.out.println("Se ha cancelado la accion.");
                         }
                     }
                     break;
@@ -183,21 +183,21 @@ public class Main {
     private static void menuSocios(Scanner sc) {
         int op = -1;
         while (op != 0) {
-            System.out.println("\n--- GESTIÓN DE SOCIOS ---");
+            System.out.println("\n--- GESTION DE SOCIOS ---");
             System.out.println("1. Agregar socio");
             System.out.println("2. Listar socios");
             System.out.println("3. Buscar socio por DNI");
             System.out.println("4. Modificar socio");
             System.out.println("5. Eliminar socio");
             System.out.println("0. Volver");
-            System.out.print("Seleccione una opción: ");
+            System.out.print("Seleccione una opcion: ");
             op = leerEntero(sc);
 
             switch (op) {
                 case 1:
                     String nom = leerTextoNoVacio(sc, "Nombre: ");
                     String dni = leerTextoNoVacio(sc, "DNI: ");
-                    String tel = leerTextoNoVacio(sc, "Teléfono: ");
+                    String tel = leerTextoNoVacio(sc, "Telefono: ");
                     String fecha = leerFechaValida(sc, "Fecha de alta (AAAA-MM-DD): ");
                     Socio.agregarSocio(new Socio(nom, dni, tel, fecha));
                     break;
@@ -211,36 +211,36 @@ public class Main {
                 case 4:
                     int idMod = leerEnteroPositivo(sc, "ID del socio a modificar: ");
                     if (!Socio.existeSocioPorId(idMod)) {
-                        System.out.println("No se encontró un socio con el ID: " + idMod);
+                        System.out.println("No se encontro un socio con el ID: " + idMod);
                         break;
                     }
                     String nomMod = leerTextoNoVacio(sc, "Nuevo nombre: ");
-                    String telMod = leerTextoNoVacio(sc, "Nuevo teléfono: ");
+                    String telMod = leerTextoNoVacio(sc, "Nuevo telefono: ");
                     Socio.actualizarSocio(idMod, nomMod, telMod);
                     break;
                 case 5:
                     int idElim = leerEnteroPositivo(sc, "ID del socio a eliminar: ");
                     Socio socioElim = Socio.obtenerPorId(idElim);
                     if (socioElim == null) {
-                        System.out.println("No se encontró un socio con el ID: " + idElim);
+                        System.out.println("No se encontro un socio con el ID: " + idElim);
                         break;
                     }
                     if (Socio.tienePrestamos(idElim)) {
                         System.out.println("No se puede eliminar al socio \"" + socioElim.getNombre()
-                                + "\" porque posee préstamos asociados.");
+                                + "\" porque posee prestamos asociados.");
                         break;
                     }
-                    System.out.print("¿Está seguro de eliminar al socio \"" + socioElim.getNombre() + "\"? (S/N): ");
+                    System.out.print("¿Esta seguro de eliminar al socio \"" + socioElim.getNombre() + "\"? (S/N): ");
                     if (sc.nextLine().trim().equalsIgnoreCase("S")) {
                         Socio.eliminarSocio(idElim);
                     } else {
-                        System.out.println("Eliminación cancelada.");
+                        System.out.println("Eliminacion cancelada.");
                     }
                     break;
                 case 0:
                     break;
                 default:
-                    System.out.println("Opción no válida.");
+                    System.out.println("Opcion no valida.");
             }
         }
     }
@@ -248,18 +248,18 @@ public class Main {
     private static void menuEjemplares(Scanner sc) {
         int op = -1;
         while (op != 0) {
-            System.out.println("\n--- GESTIÓN DE EJEMPLARES ---");
+            System.out.println("\n--- GESTION DE EJEMPLARES ---");
             System.out.println("1. Agregar ejemplar");
             System.out.println("2. Listar ejemplares de un libro");
             System.out.println("3. Modificar estado de ejemplar");
             System.out.println("0. Volver");
-            System.out.print("Seleccione una opción: ");
+            System.out.print("Seleccione una opcion: ");
             op = leerEntero(sc);
 
             switch (op) {
                 case 1:
                     String isbn = leerTextoNoVacio(sc, "ISBN del libro: ");
-                    int nro = leerEnteroPositivo(sc, "Número de ejemplar: ");
+                    int nro = leerEnteroPositivo(sc, "Numero de ejemplar: ");
                     Ejemplar.agregarEjemplar(isbn, nro);
                     break;
                 case 2:
@@ -268,14 +268,14 @@ public class Main {
                     break;
                 case 3:
                     String isbnEst = leerTextoNoVacio(sc, "ISBN del libro: ");
-                    int nroEst = leerEnteroPositivo(sc, "Número de ejemplar: ");
+                    int nroEst = leerEnteroPositivo(sc, "Numero de ejemplar: ");
                     String nuevoEst = leerEstadoEjemplar(sc);
                     Ejemplar.actualizarEstado(isbnEst, nroEst, nuevoEst);
                     break;
                 case 0:
                     break;
                 default:
-                    System.out.println("Opción no válida.");
+                    System.out.println("Opcion no valida.");
             }
         }
     }
@@ -283,25 +283,25 @@ public class Main {
     private static void menuPrestamos(Scanner sc) {
         int op = -1;
         while (op != 0) {
-            System.out.println("\n--- GESTIÓN DE PRÉSTAMOS ---");
-            System.out.println("1. Registrar préstamo");
-            System.out.println("2. Registrar devolución");
-            System.out.println("3. Listar préstamos");
+            System.out.println("\n--- GESTION DE PRESTAMOS ---");
+            System.out.println("1. Registrar prestamo");
+            System.out.println("2. Registrar devolucion");
+            System.out.println("3. Listar prestamos");
             System.out.println("0. Volver");
-            System.out.print("Seleccione una opción: ");
+            System.out.print("Seleccione una opcion: ");
             op = leerEntero(sc);
 
             switch (op) {
                 case 1:
                     int idSocio = leerEnteroPositivo(sc, "ID del socio: ");
                     String isbn = leerTextoNoVacio(sc, "ISBN del libro: ");
-                    int nroEj = leerEnteroPositivo(sc, "Número de ejemplar: ");
-                    String fPrest = leerFechaValida(sc, "Fecha del préstamo (AAAA-MM-DD): ");
-                    String fPrev = leerFechaValida(sc, "Fecha prevista de devolución (AAAA-MM-DD): ");
+                    int nroEj = leerEnteroPositivo(sc, "Numero de ejemplar: ");
+                    String fPrest = leerFechaValida(sc, "Fecha del prestamo (AAAA-MM-DD): ");
+                    String fPrev = leerFechaValida(sc, "Fecha prevista de devolucion (AAAA-MM-DD): ");
                     Prestamo.registrarPrestamo(idSocio, isbn, nroEj, fPrest, fPrev);
                     break;
                 case 2:
-                    int idPrest = leerEnteroPositivo(sc, "ID del préstamo: ");
+                    int idPrest = leerEnteroPositivo(sc, "ID del prestamo: ");
                     Prestamo.registrarDevolucion(idPrest);
                     break;
                 case 3:
@@ -310,7 +310,7 @@ public class Main {
                 case 0:
                     break;
                 default:
-                    System.out.println("Opción no válida.");
+                    System.out.println("Opcion no valida.");
             }
         }
     }

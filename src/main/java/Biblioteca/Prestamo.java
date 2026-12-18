@@ -127,10 +127,10 @@ public class Prestamo {
             }
 
             if (!hayRegistros) {
-                System.out.println("No hay préstamos registrados.");
+                System.out.println("No hay prestamos registrados.");
             }
         } catch (SQLException e) {
-            System.out.println("Error al listar préstamos: " + e.getMessage());
+            System.out.println("Error al listar prestamos: " + e.getMessage());
         }
     }
 
@@ -143,13 +143,13 @@ public class Prestamo {
         Date sqlFechaPrevista = null;
 
         if (isbn == null || isbn.isBlank()) {
-            System.out.println("El ISBN no puede estar vacío.");
+            System.out.println("El ISBN no puede estar vacio.");
             puedeRegistrar = false;
         } else if (!Socio.existeSocioPorId(idSocio)) {
             System.out.println("No existe un socio con el ID: " + idSocio);
             puedeRegistrar = false;
         } else if (!Libro.existeIsbn(isbn)) {
-            System.out.println("No se encontró un libro con ese ISBN.");
+            System.out.println("No se encontro un libro con ese ISBN.");
             puedeRegistrar = false;
         } else {
             String estadoActual = Ejemplar.obtenerEstado(isbn, nroEjemplar);
@@ -157,7 +157,7 @@ public class Prestamo {
                 System.out.println("No existe el ejemplar #" + nroEjemplar + " del ISBN " + isbn + ".");
                 puedeRegistrar = false;
             } else if (!"Disponible".equalsIgnoreCase(estadoActual)) {
-                System.out.println("El ejemplar #" + nroEjemplar + " no está disponible (estado actual: " + estadoActual + ").");
+                System.out.println("El ejemplar #" + nroEjemplar + " no esta disponible (estado actual: " + estadoActual + ").");
                 puedeRegistrar = false;
             }
         }
@@ -172,11 +172,11 @@ public class Prestamo {
                 sqlFechaPrevista = Date.valueOf(ldPrevista);
 
                 if (sqlFechaPrevista.before(sqlFechaPrestamo)) {
-                    System.out.println("La fecha prevista de devolución no puede ser anterior a la fecha del préstamo.");
+                    System.out.println("La fecha prevista de devolucion no puede ser anterior a la fecha del prestamo.");
                     puedeRegistrar = false;
                 }
             } catch (DateTimeParseException e) {
-                System.out.println("Formato de fecha inválido. Debe usar AAAA-MM-DD (ejemplo: 2026-05-01).");
+                System.out.println("Formato de fecha invalido. Debe usar AAAA-MM-DD (ejemplo: 2026-05-01).");
                 puedeRegistrar = false;
             }
         }
@@ -205,9 +205,9 @@ public class Prestamo {
                     }
                 }
             } catch (SQLIntegrityConstraintViolationException e) {
-                System.out.println("No se pudo registrar el préstamo por una restricción de integridad en la base.");
+                System.out.println("No se pudo registrar el prestamo por una restriccion de integridad en la base.");
             } catch (SQLException e) {
-                System.out.println("Error al registrar préstamo: " + e.getMessage());
+                System.out.println("Error al registrar prestamo: " + e.getMessage());
             }
         }
     }
@@ -227,12 +227,12 @@ public class Prestamo {
 
                 try (ResultSet rs = psBuscar.executeQuery()) {
                     if (!rs.next()) {
-                        System.out.println("No existe un préstamo con el ID: " + idPrestamo);
+                        System.out.println("No existe un prestamo con el ID: " + idPrestamo);
                         puedeDevolver = false;
                     } else {
                         Date fechaRealExistente = rs.getDate("fecha_devolucion_real");
                         if (fechaRealExistente != null) {
-                            System.out.println("El préstamo #" + idPrestamo + " ya fue devuelto el " + fechaRealExistente + ".");
+                            System.out.println("El prestamo #" + idPrestamo + " ya fue devuelto el " + fechaRealExistente + ".");
                             puedeDevolver = false;
                         } else {
                             isbn = rs.getString("ISBN");
